@@ -1,1 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pastel">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AuraFlow — Rainbow Life & Style</title>
+<style>
+  :root {
+    --bg: #fdf8ff;
+    --card: #ffffff;
+    --card-soft: #f5effa;
+    --text: #241934;
+    --text-soft: #6e6180;
+    --border: rgba(36, 25, 52, 0.08);
+    --accent: #b84dff;
+    --rainbow: #FF4D4D;
+    --rainbow-glow: rgba(255, 77, 77, 0.22);
+    --shadow: 0 8px 24px rgba(36, 25, 52, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #111018;
+    --card: #1b1926;
+    --card-soft: #252236;
+    --text: #f6f3ff;
+    --text-soft: #a69ec0;
+    --border: rgba(255, 255, 255, 0.08);
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="bold"] {
+    --bg: #fffdf0;
+    --card: #ffffff;
+    --card-soft: #fffae0;
+    --text: #000000;
+    --text-soft: #222222;
+    --border: #000000;
+    --shadow: 4px 4px 0px #000000;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    transition: background 0.3s ease, color 0.3s ease;
+    padding-bottom: 92px;
+  }
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+  /* Header & Rainbow Ring */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .brand h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .brand p {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .theme-pills {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .pill-btn {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .pill-btn:active { transform: scale(0.94); }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  input[type="color"] {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* Rainbow Hero Card */
+  .rainbow-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 12px 32px var(--rainbow-glow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .ring-wrap {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    flex-shrink: 0;
+  }
+  .ring-wrap svg {
+    transform: rotate(-90deg);
+    width: 88px;
+    height: 88px;
+  }
+  .ring-bg {
+    fill: none;
+    stroke: var(--card-soft);
+    stroke-width: 9;
+  }
+  .ring-fg {
+    fill: none;
+    stroke: var(--rainbow);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: 238.76;
+    stroke-dashoffset: 238.76;
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 19px;
+  }
+  .ring-label span {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    letter-spacing: 0.5px;
+  }
+  .rainbow-info h2 {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .rainbow-info p {
+    font-size: 12.5px;
+    color: var(--text-soft);
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+  .rainbow-spectrum {
+    height: 7px;
+    width: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #FF4D4D, #FF944D, #FFD633, #33CC66, #3399FF, #6666FF, #B84DFF);
+    position: relative;
+  }
+  .spectrum-dot {
+    position: absolute;
+    top: -3.5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--rainbow);
+    transform: translateX(-50%);
+    transition: left 0.5s ease, border-color 0.4s ease;
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    animation: fadeSlide 0.22s ease forwards;
+  }
+  .view.active { display: block; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards & Inputs */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--card-soft);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card-soft);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .btn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-soft {
+    background: var(--card-soft);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 10px;
+  }
+
+  /* Task / Tracker Items */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card-soft);
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .check-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: #fff;
+    background: transparent;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .check-circle:active { transform: scale(0.88); }
+  .task-item.done .check-circle {
+    background: var(--rainbow);
+    border-color: var(--rainbow);
+  }
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+  .task-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .task-meta {
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+
+  /* Progress Bars */
+  .mini-bar {
+    height: 8px;
+    background: var(--card-soft);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .mini-fill {
+    height: 100%;
+    background: var(--rainbow);
+    width: 0%;
+    transition: width 0.35s ease, background 0.35s ease;
+  }
+
+  /* Closet Grid */
+  .closet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .closet-item {
+    background: var(--card-soft);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+    aspect-ratio: 1 / 1.1;
+  }
+  .closet-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .closet-tag {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    right: 4px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    text-align: center;
+    backdrop-filter: blur(4px);
+  }
+  .del-x {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    border: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .body-preview {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: var(--card-soft);
+    margin-top: 8px;
+    display: none;
+  }
+  .glam-box {
+    background: var(--card-soft);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .glam-box p { margin-bottom: 6px; }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
+    z-index: 90;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 12px;
+    transition: transform 0.1s ease, color 0.2s ease;
+  }
+  .nav-btn:active { transform: scale(0.92); }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 19px; }
+
+  /* Alarm Modal */
+  .alarm-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 16, 24, 0.94);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .alarm-modal.open { display: flex; }
+  .alarm-pulse {
+    font-size: 54px;
+    animation: bounce 0.7s infinite alternate;
+    margin-bottom: 12px;
+  }
+  @keyframes bounce {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.12); }
+  }
+  .mission-card {
+    background: #252236;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 22px;
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 16px;
+  }
+  .timer-big {
+    font-size: 42px;
+    font-weight: 900;
+    color: #FFD633;
+    margin: 10px 0;
+  }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: #322e47;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Confetti Canvas */
+  #confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 998;
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="app-shell">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="brand">
+      <h1>AuraFlow ✨</h1>
+      <p>100% Free • All Features Unlocked</p>
+    </div>
+    <div class="theme-pills">
+      <button class="pill-btn active" onclick="setTheme('pastel', this)">Pastel</button>
+      <button class="pill-btn" onclick="setTheme('dark', this)">Dark</button>
+      <button class="pill-btn" onclick="setTheme('bold', this)">Bold</button>
+      <input type="color" id="accentPicker" value="#b84dff" title="Custom Accent" onchange="setCustomAccent(this.value)">
+    </div>
+  </div>
+
+  <!-- Rainbow Progress Hero -->
+  <div class="rainbow-card">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 88 88">
+        <circle class="ring-bg" cx="44" cy="44" r="38"></circle>
+        <circle class="ring-fg" id="rainbowRing" cx="44" cy="44" r="38"></circle>
+      </svg>
+      <div class="ring-label">
+        <div id="pctText">0%</div>
+        <span id="colorName">Red</span>
+      </div>
+    </div>
+    <div class="rainbow-info">
+      <h2 id="rainbowHeadline">Start your rainbow day!</h2>
+      <p id="rainbowSub">Complete tasks, study, walk, sleep & meals to shift from Red to Violet.</p>
+      <div class="rainbow-spectrum">
+        <div class="spectrum-dot" id="spectrumDot" style="left: 0%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: DAILY & SCHEDULE -->
+  <div id="view-daily" class="view active">
+    <div class="card">
+      <div class="card-title">
+        <span>✅ Daily Work & Tasks</span>
+        <span class="badge" id="taskCountBadge">0/0</span>
+      </div>
+      <div class="row">
+        <input type="text" id="taskInput" placeholder="Add work or daily task...">
+        <select id="taskPriority" style="max-width: 98px;">
+          <option value="High">🔥 High</option>
+          <option value="Normal" selected>✨ Normal</option>
+          <option value="Chill">🌿 Chill</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="time" id="taskAlarm">
+        <select id="taskMission">
+          <option value="none">No Alarm</option>
+          <option value="dance">💃 10s Dance Alarm</option>
+          <option value="sing">🎤 10s Sing Alarm</option>
+          <option value="math">🧮 Math Problem Alarm</option>
+          <option value="quiz">🧠 Trivia Quiz Alarm</option>
+        </select>
+        <button class="btn" onclick="addTask()">+ Add</button>
+      </div>
+      <div class="item-list" id="taskList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🗓️ Hourly Schedule Manager</span>
+        <span class="badge" id="schedBadge">0/0</span>
+      </div>
+      <div class="row">
+        <input type="time" id="schedTime" value="08:00" style="max-width: 115px;">
+        <input type="text" id="schedText" placeholder="Morning routine, class, meeting...">
+      </div>
+      <div class="row">
+        <select id="schedMission">
+          <option value="none">No Alarm Ring</option>
+          <option value="dance">💃 10s Dance Dismiss</option>
+          <option value="sing">🎤 10s Sing Dismiss</option>
+          <option value="math">🧮 Math Dismiss</option>
+          <option value="quiz">🧠 Quiz Dismiss</option>
+        </select>
+        <button class="btn" onclick="addSchedule()">+ Schedule</button>
+      </div>
+      <div class="item-list" id="schedList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: STUDY -->
+  <div id="view-study" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ Study Focus Timer</span>
+        <span class="badge" id="studyTimerMode">25:00 Focus</span>
+      </div>
+      <div style="text-align:center; padding: 8px 0;">
+        <div id="focusClock" style="font-size: 40px; font-weight: 900; letter-spacing: 1px;">25:00</div>
+        <div class="row" style="justify-content:center; margin-top: 10px;">
+          <button class="btn" onclick="toggleFocusTimer()" id="focusBtn">▶ Start Focus</button>
+          <button class="btn btn-soft" onclick="resetFocusTimer(25)">25m</button>
+          <button class="btn btn-soft" onclick="resetFocusTimer(45)">45m</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📚 Study Subjects & Topics</span>
+        <span class="badge" id="studyBadge">0/0</span>
+      </div>
+      <div class="row">
+        <input type="text" id="studyInput" placeholder="Subject or chapter (e.g. Biology Ch. 4)">
+        <button class="btn" onclick="addStudy()">+ Add</button>
+      </div>
+      <div class="item-list" id="studyList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: WELLNESS (WALK, SLEEP, FOOD & CALORIES) -->
+  <div id="view-wellness" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>👟 Walk & Steps Tracker</span>
+        <span class="badge" id="walkBadge">0 / 8,000 steps</span>
+      </div>
+      <div class="mini-bar"><div class="mini-fill" id="walkFill"></div></div>
+      <div class="row">
+        <input type="number" id="walkInput" placeholder="Add steps (e.g. 1500)">
+        <input type="number" id="walkGoalInput" placeholder="Goal (8000)" style="max-width: 110px;">
+        <button class="btn" onclick="addSteps()">+ Log</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-soft btn-sm" onclick="quickSteps(1000)">+1,000 steps</button>
+        <button class="btn btn-soft btn-sm" onclick="quickSteps(2500)">+2,500 steps</button>
+        <button class="btn btn-soft btn-sm" onclick="resetSteps()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>😴 Sleep Tracker</span>
+        <span class="badge" id="sleepBadge">Not logged</span>
+      </div>
+      <div class="row">
+        <div>
+          <label style="font-size:11px;color:var(--text-soft);">Bedtime</label>
+          <input type="time" id="bedTime" value="23:00">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-soft);">Wake Time</label>
+          <input type="time" id="wakeTime" value="07:00">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-soft);">Quality</label>
+          <select id="sleepQuality">
+            <option>✨ Great</option>
+            <option>😊 Good</option>
+            <option>🥱 Tired</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" style="width:100%;" onclick="logSleep()">Save Sleep Log</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🥗 Food Tracker & Calories Calculator</span>
+        <span class="badge" id="calBadge">0 / 2,000 kcal</span>
+      </div>
+      <div class="mini-bar"><div class="mini-fill" id="calFill"></div></div>
+      <div class="row">
+        <select id="mealType" style="max-width: 115px;">
+          <option>🍳 Breakfast</option>
+          <option>🍱 Lunch</option>
+          <option>🍝 Dinner</option>
+          <option>🍓 Snack</option>
+        </select>
+        <input type="text" id="foodName" placeholder="Food item...">
+      </div>
+      <div class="row">
+        <input type="number" id="foodCal" placeholder="Calories (kcal)">
+        <input type="number" id="calGoalInput" placeholder="Goal (2000)" style="max-width: 110px;">
+        <button class="btn" onclick="addFood()">+ Add</button>
+      </div>
+      <div class="item-list" id="foodList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: ALARMS & MISSIONS -->
+  <div id="view-alarms" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>⏰ Universal Activity Alarms</span>
+        <span class="badge">Built-in Audio</span>
+      </div>
+      <p style="font-size:12px;color:var(--text-soft);margin-bottom:10px;">
+        Set alarms for waking up, study, skincare, walking, or sleep. Tap <b>Test Ring</b> anytime to preview your dismiss activity!
+      </p>
+      <div class="row">
+        <input type="time" id="alarmTime" value="07:00" style="max-width: 115px;">
+        <input type="text" id="alarmLabel" placeholder="Alarm label (e.g. Morning Glow)">
+      </div>
+      <div class="row">
+        <select id="alarmMissionSelect">
+          <option value="dance">💃 10-Second Dance Activity</option>
+          <option value="sing">🎤 10-Second Sing / Hum Activity</option>
+          <option value="math">🧮 Solve Math Problem</option>
+          <option value="quiz">🧠 Answer Trivia Quiz</option>
+        </select>
+        <button class="btn" onclick="addAlarm()">+ Set Alarm</button>
+      </div>
+      <div class="item-list" id="alarmList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 5: CLOSET & GLAM STYLIST -->
+  <div id="view-closet" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>👗 Digital Clothes Arranger</span>
+        <span class="badge" id="closetCount">0 items</span>
+      </div>
+      <div class="row">
+        <select id="clothCat">
+          <option value="Top">👚 Top</option>
+          <option value="Bottom">👖 Bottom</option>
+          <option value="Dress">👗 Dress</option>
+          <option value="Shoes">👟 Shoes</option>
+          <option value="Bag">👜 Bag</option>
+          <option value="Accessory">🎀 Accessory</option>
+        </select>
+        <input type="text" id="clothName" placeholder="Item name (e.g. White Corset Top)">
+      </div>
+      <div class="row">
+        <label class="btn btn-soft" style="flex:1;text-align:center;">
+          📸 Upload Cloth Photo
+          <input type="file" accept="image/*" hidden onchange="uploadClothPhoto(event)">
+        </label>
+      </div>
+      <div class="closet-grid" id="closetGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🪞 Full-Body Look & Glam Stylist</span>
+        <span class="badge">AI Stylist</span>
+      </div>
+      <label class="btn btn-soft" style="display:block;text-align:center;">
+        🧍‍♀️ Upload Full-Body Photo (Head to Toe)
+        <input type="file" accept="image/*" hidden onchange="uploadBodyPhoto(event)">
+      </label>
+      <img id="bodyPreview" class="body-preview" alt="Full body look">
+
+      <div class="row" style="margin-top:10px;">
+        <select id="styleSeason">
+          <option value="Spring">🌸 Spring</option>
+          <option value="Summer">☀️ Summer</option>
+          <option value="Autumn">🍂 Autumn</option>
+          <option value="Winter">❄️ Winter</option>
+        </select>
+        <select id="styleOccasion">
+          <option value="Casual">🧋 Casual</option>
+          <option value="Study/Work">💻 Study / Work</option>
+          <option value="Party">🪩 Party</option>
+          <option value="Date">💌 Date</option>
+        </select>
+        <select id="styleFestival">
+          <option value="Everyday">✨ Everyday</option>
+          <option value="Diwali / Festive">🪔 Festive / Ethnic</option>
+          <option value="Christmas / NYE">🎄 Holiday Glam</option>
+          <option value="Music Festival">🎶 Concert / Fest</option>
+        </select>
+      </div>
+      <button class="btn" style="width:100%;" onclick="generateLook()">✨ Generate Total Look, Hair & Makeup</button>
+
+      <div class="glam-box" id="glamOutput">
+        <p><b>Outfit of the Day:</b> Pick your Season, Occasion & Festival above and tap Generate!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchView('daily', this)">
+    <span class="nav-icon">🌈</span>
+    <span>Today</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('study', this)">
+    <span class="nav-icon">📚</span>
+    <span>Study</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('wellness', this)">
+    <span class="nav-icon">💖</span>
+    <span>Wellness</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('alarms', this)">
+    <span class="nav-icon">⏰</span>
+    <span>Alarms</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('closet', this)">
+    <span class="nav-icon">👗</span>
+    <span>Closet</span>
+  </button>
+</nav>
+
+<!-- Full-Screen Alarm Mission Modal -->
+<div class="alarm-modal" id="alarmModal">
+  <div class="alarm-pulse">⏰</div>
+  <h2 id="ringingTitle" style="font-size:24px;font-weight:900;">Alarm Ringing!</h2>
+  <p id="ringingSub" style="color:#ccc;font-size:14px;margin-top:4px;">Complete the activity below to turn off the alarm</p>
+  <div class="mission-card" id="missionContainer"></div>
+</div>
+
+<script>
+  // --- STATE MANAGEMENT ---
+  const defaultState = {
+    theme: 'pastel',
+    accent: '#b84dff',
+    tasks: [
+      { id: 1, text: 'Morning skincare & water', priority: 'High', done: false, alarm: '', mission: 'none' },
+      { id: 2, text: 'Complete top priority work task', priority: 'High', done: false, alarm: '', mission: 'none' }
+    ],
+    schedule: [
+      { id: 101, time: '08:00', text: 'Morning stretch & breakfast', done: false, mission: 'none' }
+    ],
+    studies: [
+      { id: 201, text: '45 mins deep study session', done: false }
+    ],
+    steps: 0,
+    walkGoal: 8000,
+    sleep: null,
+    foods: [],
+    calGoal: 2000,
+    alarms: [
+      { id: 301, time: '07:00', label: 'Wake Up & Glow', mission: 'dance', active: true, triggeredToday: '' }
+    ],
+    closet: [],
+    bodyPhoto: ''
+  };
+
+  let state = JSON.parse(localStorage.getItem('auraflow_v1')) || defaultState;
+  function save() {
+    try {
+      localStorage.setItem('auraflow_v1', JSON.stringify(state));
+    } catch (e) {
+      alert('Storage nearly full! Try removing a few old closet photos.');
+    }
+    updateRainbow();
+  }
+
+  // --- THEME & CUSTOMIZER ---
+  function setTheme(theme, btn) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    save();
+  }
+  function setCustomAccent(hex) {
+    state.accent = hex;
+    document.documentElement.style.setProperty('--accent', hex);
+    save();
+  }
+
+  // --- NAVIGATION ---
+  function switchView(name, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // --- RAINBOW PROGRESS CALCULATION (0% RED -> 100% VIOLET) ---
+  let celebrated100 = false;
+  function updateRainbow() {
+    let totalPoints = 0;
+    let earnedPoints = 0;
+
+    // Tasks
+    state.tasks.forEach(t => { totalPoints++; if (t.done) earnedPoints++; });
+    // Schedule
+    state.schedule.forEach(s => { totalPoints++; if (s.done) earnedPoints++; });
+    // Study
+    state.studies.forEach(st => { totalPoints++; if (st.done) earnedPoints++; });
+    // Walk goal
+    totalPoints++;
+    earnedPoints += Math.min(1, state.steps / Math.max(1, state.walkGoal));
+    // Sleep logged
+    totalPoints++;
+    if (state.sleep) earnedPoints += 1;
+    // Food logged
+    totalPoints++;
+    const totalCal = state.foods.reduce((a, b) => a + Number(b.cal || 0), 0);
+    if (totalCal > 0) earnedPoints += Math.min(1, totalCal / Math.max(1, state.calGoal));
+
+    const pct = totalPoints === 0 ? 0 : Math.min(100, Math.round((earnedPoints / totalPoints) * 100));
+
+    // Determine Rainbow Stage
+    let color = '#FF4D4D', name = 'Red', headline = 'Red Stage — Just Getting Started!';
+    if (pct >= 90) { color = '#B84DFF'; name = 'Violet'; headline = pct === 100 ? '100% VIOLET QUEEN! ✨👑' : 'Violet Stage — Almost 100%!'; }
+    else if (pct >= 75) { color = '#6666FF'; name = 'Indigo'; headline = 'Indigo Stage — Unstoppable Vibe!'; }
+    else if (pct >= 60) { color = '#3399FF'; name = 'Blue'; headline = 'Blue Stage — Flowing Smoothly!'; }
+    else if (pct >= 45) { color = '#33CC66'; name = 'Green'; headline = 'Green Stage — Halfway & Thriving!'; }
+    else if (pct >= 30) { color = '#FFD633'; name = 'Yellow'; headline = 'Yellow Stage — Sunny Momentum!'; }
+    else if (pct >= 15) { color = '#FF944D'; name = 'Orange'; headline = 'Orange Stage — Warming Up!'; }
+
+    document.documentElement.style.setProperty('--rainbow', color);
+    document.documentElement.style.setProperty('--rainbow-glow', color + '38');
+
+    const circumference = 238.76;
+    const offset = circumference - (pct / 100) * circumference;
+    document.getElementById('rainbowRing').style.strokeDashoffset = offset;
+    document.getElementById('pctText').textContent = pct + '%';
+    document.getElementById('colorName').textContent = name;
+    document.getElementById('rainbowHeadline').textContent = headline;
+    document.getElementById('spectrumDot').style.left = pct + '%';
+
+    if (pct === 100 && !celebrated100) {
+      celebrated100 = true;
+      launchConfetti();
+    } else if (pct < 100) {
+      celebrated100 = false;
+    }
+  }
+
+  // --- DAILY TASKS ---
+  function addTask() {
+    const text = document.getElementById('taskInput').value.trim();
+    if (!text) return;
+    const priority = document.getElementById('taskPriority').value;
+    const alarm = document.getElementById('taskAlarm').value;
+    const mission = document.getElementById('taskMission').value;
+    state.tasks.push({ id: Date.now(), text, priority, done: false, alarm, mission });
+    if (alarm && mission !== 'none') {
+      state.alarms.push({ id: Date.now() + 1, time: alarm, label: text, mission, active: true, triggeredToday: '' });
+    }
+    document.getElementById('taskInput').value = '';
+    renderAll();
+    save();
+  }
+  function toggleTask(id) {
+    const t = state.tasks.find(x => x.id === id);
+    if (t) t.done = !t.done;
+    renderAll();
+    save();
+  }
+  function delTask(id) {
+    state.tasks = state.tasks.filter(x => x.id !== id);
+    renderAll();
+    save();
+  }
+
+  // --- SCHEDULE ---
+  function addSchedule() {
+    const time = document.getElementById('schedTime').value;
+    const text = document.getElementById('schedText').value.trim();
+    const mission = document.getElementById('schedMission').value;
+    if (!text) return;
+    state.schedule.push({ id: Date.now(), time, text, done: false, mission });
+    state.schedule.sort((a, b) => a.time.localeCompare(b.time));
+    if (time && mission !== 'none') {
+      state.alarms.push({ id: Date.now() + 2, time, label: text, mission, active: true, triggeredToday: '' });
+    }
+    document.getElementById('schedText').value = '';
+    renderAll();
+    save();
+  }
+  function toggleSched(id) {
+    const s = state.schedule.find(x => x.id === id);
+    if (s) s.done = !s.done;
+    renderAll();
+    save();
+  }
+  function delSched(id) {
+    state.schedule = state.schedule.filter(x => x.id !== id);
+    renderAll();
+    save();
+  }
+
+  // --- STUDY TRACKER & FOCUS TIMER ---
+  let focusSeconds = 25 * 60;
+  let focusInterval = null;
+  function toggleFocusTimer() {
+    const btn = document.getElementById('focusBtn');
+    if (focusInterval) {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      btn.textContent = '▶ Resume Focus';
+    } else {
+      btn.textContent = '⏸ Pause';
+      focusInterval = setInterval(() => {
+        if (focusSeconds > 0) {
+          focusSeconds--;
+          updateFocusDisplay();
+        } else {
+          clearInterval(focusInterval);
+          focusInterval = null;
+          btn.textContent = '▶ Start Focus';
+          triggerAlarmModal('Study Focus Complete! 🎉', 'dance');
+        }
+      }, 1000);
+    }
+  }
+  function resetFocusTimer(mins) {
+    clearInterval(focusInterval);
+    focusInterval = null;
+    focusSeconds = mins * 60;
+    document.getElementById('focusBtn').textContent = '▶ Start Focus';
+    document.getElementById('studyTimerMode').textContent = mins + ':00 Focus';
+    updateFocusDisplay();
+  }
+  function updateFocusDisplay() {
+    const m = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
+    const s = String(focusSeconds % 60).padStart(2, '0');
+    document.getElementById('focusClock').textContent = `${m}:${s}`;
+  }
+  function addStudy() {
+    const text = document.getElementById('studyInput').value.trim();
+    if (!text) return;
+    state.studies.push({ id: Date.now(), text, done: false });
+    document.getElementById('studyInput').value = '';
+    renderAll();
+    save();
+  }
+  function toggleStudy(id) {
+    const st = state.studies.find(x => x.id === id);
+    if (st) st.done = !st.done;
+    renderAll();
+    save();
+  }
+  function delStudy(id) {
+    state.studies = state.studies.filter(x => x.id !== id);
+    renderAll();
+    save();
+  }
+
+  // --- WELLNESS: WALK, SLEEP, FOOD ---
+  function addSteps() {
+    const add = Number(document.getElementById('walkInput').value || 0);
+    const goal = Number(document.getElementById('walkGoalInput').value || 0);
+    if (goal > 0) state.walkGoal = goal;
+    if (add > 0) state.steps += add;
+    document.getElementById('walkInput').value = '';
+    renderAll();
+    save();
+  }
+  function quickSteps(n) {
+    state.steps += n;
+    renderAll();
+    save();
+  }
+  function resetSteps() {
+    state.steps = 0;
+    renderAll();
+    save();
+  }
+  function logSleep() {
+    const bed = document.getElementById('bedTime').value;
+    const wake = document.getElementById('wakeTime').value;
+    const qual = document.getElementById('sleepQuality').value;
+    if (!bed || !wake) return;
+    const [bh, bm] = bed.split(':').map(Number);
+    const [wh, wm] = wake.split(':').map(Number);
+    let mins = (wh * 60 + wm) - (bh * 60 + bm);
+    if (mins < 0) mins += 24 * 60;
+    const hrs = (mins / 60).toFixed(1);
+    state.sleep = { bed, wake, hrs, qual };
+    renderAll();
+    save();
+  }
+  function addFood() {
+    const meal = document.getElementById('mealType').value;
+    const name = document.getElementById('foodName').value.trim();
+    const cal = Number(document.getElementById('foodCal').value || 0);
+    const goal = Number(document.getElementById('calGoalInput').value || 0);
+    if (goal > 0) state.calGoal = goal;
+    if (!name || cal <= 0) return;
+    state.foods.push({ id: Date.now(), meal, name, cal });
+    document.getElementById('foodName').value = '';
+    document.getElementById('foodCal').value = '';
+    renderAll();
+    save();
+  }
+  function delFood(id) {
+    state.foods = state.foods.filter(x => x.id !== id);
+    renderAll();
+    save();
+  }
+
+  // --- WEB AUDIO API ALARM SOUND & MISSIONS ---
+  let audioCtx = null;
+  let ringInterval = null;
+  let missionTimer = null;
+
+  function startAlarmSound() {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const playChime = () => {
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.14);
+          gain.gain.setValueAtTime(0.22, audioCtx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.14);
+          osc.stop(audioCtx.currentTime + idx * 0.14 + 0.46);
+        });
+      };
+      playChime();
+      ringInterval = setInterval(playChime, 1300);
+    } catch (e) {}
+  }
+
+  function stopAlarmSound() {
+    clearInterval(ringInterval);
+    clearInterval(missionTimer);
+    ringInterval = null;
+    if (audioCtx) {
+      audioCtx.close();
+      audioCtx = null;
+    }
+    document.getElementById('alarmModal').classList.remove('open');
+  }
+
+  function addAlarm() {
+    const time = document.getElementById('alarmTime').value;
+    const label = document.getElementById('alarmLabel').value.trim() || 'Daily Reminder';
+    const mission = document.getElementById('alarmMissionSelect').value;
+    if (!time) return;
+    state.alarms.push({ id: Date.now(), time, label, mission, active: true, triggeredToday: '' });
+    document.getElementById('alarmLabel').value = '';
+    renderAll();
+    save();
+  }
+  function delAlarm(id) {
+    state.alarms = state.alarms.filter(x => x.id !== id);
+    renderAll();
+    save();
+  }
+
+  function triggerAlarmModal(label, mission) {
+    const modal = document.getElementById('alarmModal');
+    const box = document.getElementById('missionContainer');
+    document.getElementById('ringingTitle').textContent = label;
+    modal.classList.add('open');
+    startAlarmSound();
+
+    if (mission === 'dance' || mission === 'sing') {
+      let left = 10;
+      const isDance = mission === 'dance';
+      box.innerHTML = `
+        <h3>${isDance ? '💃 10-Second Dance Party!' : '🎤 10-Second Sing / Hum!'}</h3>
+        <p style="font-size:13px;color:#ccc;margin-top:6px;">
+          ${isDance ? 'Stand up, stretch & dance to your favorite beat!' : 'Sing or hum your favorite chorus out loud!'}
+        </p>
+        <div class="timer-big" id="mTimer">10s</div>
+        <button class="btn" id="mStartBtn">Start 10s Countdown</button>
+      `;
+      document.getElementById('mStartBtn').onclick = () => {
+        document.getElementById('mStartBtn').disabled = true;
+        document.getElementById('mStartBtn').textContent = 'Keep going...';
+        missionTimer = setInterval(() => {
+          left--;
+          document.getElementById('mTimer').textContent = left + 's';
+          if (left <= 0) {
+            stopAlarmSound();
+          }
+        }, 1000);
+      };
+    } else if (mission === 'math') {
+      const a = Math.floor(Math.random() * 14) + 6;
+      const b = Math.floor(Math.random() * 12) + 4;
+      const ans = a + b;
+      box.innerHTML = `
+        <h3>🧮 Wake-Up Math Challenge</h3>
+        <div class="timer-big">${a} + ${b} = ?</div>
+        <input type="number" id="mathAns" placeholder="Type answer..." style="text-align:center;font-size:18px;margin-bottom:10px;">
+        <button class="btn" style="width:100%;" id="mathSubmit">Unlock & Stop Alarm</button>
+      `;
+      document.getElementById('mathSubmit').onclick = () => {
+        if (Number(document.getElementById('mathAns').value) === ans) {
+          stopAlarmSound();
+        } else {
+          alert('Try again! You got this 💪');
+        }
+      };
+    } else {
+      const quizzes = [
+        { q: 'Which color is at the top of a 100% AuraFlow day?', opts: ['Red', 'Violet', 'Yellow'], ok: 1 },
+        { q: 'How many minutes are in 1.5 hours?', opts: ['75 mins', '90 mins', '105 mins'], ok: 1 },
+        { q: 'Which planet is known as the Red Planet?', opts: ['Venus', 'Mars', 'Jupiter'], ok: 1 }
+      ];
+      const pick = quizzes[Math.floor(Math.random() * quizzes.length)];
+      box.innerHTML = `<h3>🧠 Quick Trivia Quiz</h3><p style="margin:10px 0;font-weight:700;">${pick.q}</p>` +
+        pick.opts.map((o, i) => `<button class="quiz-opt" onclick="checkQuiz(${i}, ${pick.ok})">${o}</button>`).join('');
+    }
+  }
+  function checkQuiz(idx, ok) {
+    if (idx === ok) stopAlarmSound();
+    else alert('Not quite! Pick another answer.');
+  }
+
+  // Check real-time clock every 10s for scheduled alarms
+  setInterval(() => {
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const today = now.toDateString();
+    state.alarms.forEach(a => {
+      if (a.active && a.time === hhmm && a.triggeredToday !== today) {
+        a.triggeredToday = today;
+        save();
+        triggerAlarmModal(a.label, a.mission);
+      }
+    });
+  }, 10000);
+
+  // --- AUTOMATIC PHOTO COMPRESSOR & CLOSET / STYLIST ---
+  function compressImage(file, maxW, callback) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadClothPhoto(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const cat = document.getElementById('clothCat').value;
+    const name = document.getElementById('clothName').value.trim() || cat;
+    compressImage(file, 320, dataUrl => {
+      state.closet.push({ id: Date.now(), cat, name, img: dataUrl });
+      document.getElementById('clothName').value = '';
+      renderAll();
+      save();
+    });
+  }
+  function delCloth(id) {
+    state.closet = state.closet.filter(x => x.id !== id);
+    renderAll();
+    save();
+  }
+  function uploadBodyPhoto(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    compressImage(file, 360, dataUrl => {
+      state.bodyPhoto = dataUrl;
+      renderAll();
+      save();
+    });
+  }
+
+  function generateLook() {
+    const season = document.getElementById('styleSeason').value;
+    const occasion = document.getElementById('styleOccasion').value;
+    const fest = document.getElementById('styleFestival').value;
+
+    const pickByCat = (cat, fallback) => {
+      const items = state.closet.filter(c => c.cat === cat);
+      if (items.length) return items[Math.floor(Math.random() * items.length)].name;
+      return fallback;
+    };
+
+    const hasDress = state.closet.some(c => c.cat === 'Dress') && Math.random() > 0.5;
+    let outfitText = hasDress
+      ? `${pickByCat('Dress', 'Flowy Midi Dress')}`
+      : `${pickByCat('Top', 'Fitted Ribbed Top')} + ${pickByCat('Bottom', 'High-Waisted Wide Trousers')}`;
+
+    const shoes = pickByCat('Shoes', season === 'Winter' ? 'Ankle Boots' : 'Clean White Sneakers / Strappy Heels');
+    const bag = pickByCat('Bag', occasion === 'Study/Work' ? 'Structured Tote Bag' : 'Mini Shoulder Bag');
+    const acc = pickByCat('Accessory', 'Dainty Layered Necklace & Claw Clip');
+
+    const hairMap = {
+      'Casual': 'Effortless messy claw-clip bun with face-framing tendrils',
+      'Study/Work': 'Sleek half-up half-down with a satin ribbon or bow',
+      'Party': 'Voluminous bouncy blowout curls with glossy shine serum',
+      'Date': 'Soft romantic waves tucked behind one ear with pearl pins'
+    };
+    const makeupMap = {
+      'Spring': 'Dewy glass skin, peach cream blush, brown winged liner & glossy pink lip oil',
+      'Summer': 'Sun-kissed bronzer, waterproof tubing mascara, coral tint & SPF lip balm',
+      'Autumn': 'Warm cinnamon eyeshadow, terracotta blush & toasted rose satin lipstick',
+      'Winter': 'Soft shimmer highlight, berry-stained lips & fluffy laminated brows'
+    };
+
+    let festNote = fest !== 'Everyday'
+      ? `<p><b>🎉 ${fest} Touch:</b> Add statement earrings, metallic highlighter on cheekbones, and a pop of shimmer!</p>`
+      : '';
+
+    document.getElementById('glamOutput').innerHTML = `
+      <p><b>👗 Outfit of the Day (${season} • ${occasion}):</b> ${outfitText}</p>
+      <p><b>👟 Shoes & Bag:</b> ${shoes} • ${bag}</p>
+      <p><b>🎀 Accessories:</b> ${acc}</p>
+      <p><b>💇‍♀️ Hairstyle of the Day:</b> ${hairMap[occasion]}</p>
+      <p><b>💄 Makeup of the Day:</b> ${makeupMap[season]}</p>
+      ${festNote}
+    `;
+  }
+
+  // --- CONFETTI CELEBRATION ---
+  function launchConfetti() {
+    const c = document.getElementById('confetti');
+    const ctx = c.getContext('2d');
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    const colors = ['#FF4D4D', '#FF944D', '#FFD633', '#33CC66', '#3399FF', '#6666FF', '#B84DFF'];
+    const pieces = Array.from({ length: 70 }, () => ({
+      x: Math.random() * c.width,
+      y: -20 - Math.random() * 200,
+      r: 5 + Math.random() * 5,
+      d: 2 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    let frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      pieces.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.d;
+      });
+      frames++;
+      if (frames < 120) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, c.width, c.height);
+    }
+    draw();
+  }
+
+  // --- RENDER ALL UI ---
+  function renderAll() {
+    // Tasks
+    const doneTasks = state.tasks.filter(t => t.done).length;
+    document.getElementById('taskCountBadge').textContent = `${doneTasks}/${state.tasks.length}`;
+    document.getElementById('taskList').innerHTML = state.tasks.map(t => `
+      <div class="task-item ${t.done ? 'done' : ''}">
+        <div class="task-left" onclick="toggleTask(${t.id})">
+          <div class="check-circle">${t.done ? '✓' : ''}</div>
+          <div>
+            <div class="task-text">${t.text}</div>
+            <div class="task-meta">${t.priority} ${t.alarm ? '• ⏰ ' + t.alarm : ''}</div>
+          </div>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="delTask(${t.id})">✕</button>
+      </div>
+    `).join('');
+
+    // Schedule
+    const doneSched = state.schedule.filter(s => s.done).length;
+    document.getElementById('schedBadge').textContent = `${doneSched}/${state.schedule.length}`;
+    document.getElementById('schedList').innerHTML = state.schedule.map(s => `
+      <div class="task-item ${s.done ? 'done' : ''}">
+        <div class="task-left" onclick="toggleSched(${s.id})">
+          <div class="check-circle">${s.done ? '✓' : ''}</div>
+          <div>
+            <div class="task-text"><b>${s.time}</b> — ${s.text}</div>
+          </div>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="delSched(${s.id})">✕</button>
+      </div>
+    `).join('');
+
+    // Study
+    const doneStudy = state.studies.filter(s => s.done).length;
+    document.getElementById('studyBadge').textContent = `${doneStudy}/${state.studies.length}`;
+    document.getElementById('studyList').innerHTML = state.studies.map(st => `
+      <div class="task-item ${st.done ? 'done' : ''}">
+        <div class="task-left" onclick="toggleStudy(${st.id})">
+          <div class="check-circle">${st.done ? '✓' : ''}</div>
+          <div class="task-text">${st.text}</div>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="delStudy(${st.id})">✕</button>
+      </div>
+    `).join('');
+
+    // Walk
+    document.getElementById('walkBadge').textContent = `${state.steps.toLocaleString()} / ${state.walkGoal.toLocaleString()} steps`;
+    document.getElementById('walkFill').style.width = Math.min(100, (state.steps / Math.max(1, state.walkGoal)) * 100) + '%';
+
+    // Sleep
+    document.getElementById('sleepBadge').textContent = state.sleep
+      ? `${state.sleep.hrs} hrs (${state.sleep.qual})`
+      : 'Not logged';
+
+    // Food
+    const totalCal = state.foods.reduce((a, b) => a + Number(b.cal || 0), 0);
+    document.getElementById('calBadge').textContent = `${totalCal} / ${state.calGoal} kcal`;
+    document.getElementById('calFill').style.width = Math.min(100, (totalCal / Math.max(1, state.calGoal)) * 100) + '%';
+    document.getElementById('foodList').innerHTML = state.foods.map(f => `
+      <div class="task-item">
+        <div>
+          <div class="task-text">${f.meal}: ${f.name}</div>
+          <div class="task-meta">${f.cal} kcal</div>
+        </div>
+        <button class="btn btn-soft btn-sm" onclick="delFood(${f.id})">✕</button>
+      </div>
+    `).join('');
+
+    // Alarms
+    const missionLabels = { dance: '💃 10s Dance', sing: '🎤 10s Sing', math: '🧮 Math', quiz: '🧠 Quiz' };
+    document.getElementById('alarmList').innerHTML = state.alarms.map(a => `
+      <div class="task-item">
+        <div>
+          <div class="task-text">⏰ ${a.time} — ${a.label}</div>
+          <div class="task-meta">Dismiss Activity: ${missionLabels[a.mission] || a.mission}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" onclick="triggerAlarmModal('${a.label.replace(/'/g, "\\'")}', '${a.mission}')">Test Ring</button>
+          <button class="btn btn-soft btn-sm" onclick="delAlarm(${a.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Closet
+    document.getElementById('closetCount').textContent = `${state.closet.length} items`;
+    document.getElementById('closetGrid').innerHTML = state.closet.map(c => `
+      <div class="closet-item">
+        <img src="${c.img}" alt="${c.name}">
+        <button class="del-x" onclick="delCloth(${c.id})">✕</button>
+        <div class="closet-tag">${c.cat}: ${c.name}</div>
+      </div>
+    `).join('');
+
+    const bodyImg = document.getElementById('bodyPreview');
+    if (state.bodyPhoto) {
+      bodyImg.src = state.bodyPhoto;
+      bodyImg.style.display = 'block';
+    }
+  }
+
+  // Init
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.documentElement.style.setProperty('--accent', state.accent);
+  document.getElementById('accentPicker').value = state.accent;
+  renderAll();
+  updateRainbow();
+</script>
+</body>
+</html>
 
